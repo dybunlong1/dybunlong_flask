@@ -1,0 +1,78 @@
+{% extends 'admin/base.html' %}
+{% set page_heading = 'Products' %}
+{% block title %}Products — KROMA Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900">Product Catalog</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Manage inventory, pricing, and multi-image galleries.</p>
+    </div>
+    <a href="{{ url_for('admin_product.add_product') }}" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors self-start">
+      + Add Product
+    </a>
+  </div>
+
+  <div class="admin-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <th class="py-3.5 px-5">Product</th>
+            <th class="py-3.5 px-4">Category</th>
+            <th class="py-3.5 px-4">Cost / Price</th>
+            <th class="py-3.5 px-4">Stock</th>
+            <th class="py-3.5 px-4">Images</th>
+            <th class="py-3.5 px-4">Creator</th>
+            <th class="py-3.5 px-5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-sm">
+          {% for row in products_data %}
+            {% set p = row.product %}
+            <tr class="hover:bg-slate-50/70 transition-colors">
+              <td class="py-3.5 px-5">
+                <div class="flex items-center gap-3">
+                  <img src="{{ p.thumbnail | media_url }}" alt="{{ p.title }}" class="w-11 h-11 rounded-xl object-cover bg-slate-100 border border-slate-200 flex-shrink-0" />
+                  <a href="{{ url_for('admin_product.product_detail', product_id=p.id) }}" class="font-semibold text-slate-900 hover:text-indigo-600">
+                    {{ p.title }}
+                  </a>
+                </div>
+              </td>
+              <td class="py-3.5 px-4">
+                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">{{ row.category_name }}</span>
+              </td>
+              <td class="py-3.5 px-4">
+                <span class="font-bold text-slate-900">${{ '%.2f'|format(p.price) }}</span>
+                <span class="text-xs text-slate-400 block">Cost: ${{ '%.2f'|format(p.cost) }}</span>
+              </td>
+              <td class="py-3.5 px-4">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ 'bg-rose-100 text-rose-700' if p.stock <= 0 else ('bg-amber-100 text-amber-700' if p.stock <= 5 else 'bg-emerald-100 text-emerald-700') }}">
+                  {{ p.stock }}
+                </span>
+              </td>
+              <td class="py-3.5 px-4 text-xs text-slate-500">{{ row.image_count }} gallery</td>
+              <td class="py-3.5 px-4 text-xs text-slate-500">{{ row.creator_name }}</td>
+              <td class="py-3.5 px-5 text-right space-x-2 whitespace-nowrap">
+                <a href="{{ url_for('admin_product.product_detail', product_id=p.id) }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">View</a>
+                <a href="{{ url_for('admin_product.edit_product', product_id=p.id) }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Edit</a>
+                <button type="button" onclick="openDeleteModal('{{ url_for('admin_product.delete_product', product_id=p.id) }}', '{{ p.title|e }}')"
+                  class="text-xs font-semibold text-rose-600 hover:text-rose-800">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" class="py-12 text-center text-sm text-slate-400">
+                No products found. Click "+ Add Product" to create one.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>{% block title %}KROMA — Curated Concept Store{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            kroma: {
+              bg: '#FAF8F5',
+              surface: '#FFFFFF',
+              ink: '#181615',
+              muted: '#6B6560',
+              border: '#E8E2D9',
+              accent: '#C85A32',
+              accentDark: '#A64421',
+              sage: '#2D6A4F',
+            }
+          },
+          fontFamily: {
+            editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='customer/css/style.css') }}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col bg-kroma-bg text-kroma-ink">
+
+  {% include 'customer/share/header.html' %}
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4 space-y-2">
+        {% for category, message in messages %}
+          {% set tone = 'bg-emerald-50 border-emerald-200 text-emerald-900' if category == 'success'
+            else ('bg-rose-50 border-rose-200 text-rose-900' if category == 'danger'
+            else ('bg-amber-50 border-amber-200 text-amber-900' if category == 'warning'
+            else 'bg-stone-100 border-stone-200 text-stone-800')) %}
+          <div class="flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-medium {{ tone }}" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" class="ml-4 opacity-60 hover:opacity-100 text-base leading-none">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Live Toast Container -->
+  <div id="kroma-toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include 'customer/share/footer.html' %}
+
+  <script>
+    function showKromaToast(message, isSuccess = true) {
+      const container = document.getElementById('kroma-toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = `kroma-toast-enter px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-3 ${
+        isSuccess
+          ? 'bg-kroma-ink text-white border-kroma-ink'
+          : 'bg-rose-600 text-white border-rose-700'
+      }`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function getCsrfToken() {
+      const meta = document.querySelector('meta[name="csrf-token"]');
+      return meta ? meta.getAttribute('content') : '';
+    }
+
+    async function kromaAddToCart(productId, quantity = 1) {
+      try {
+        const res = await fetch(`/add_to_cart/${productId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': getCsrfToken()
+          },
+          body: JSON.stringify({ quantity })
+        });
+        const data = await res.json();
+        if (data.success) {
+          const badge = document.getElementById('header-cart-count');
+          if (badge) {
+            badge.textContent = data.cart_count;
+            badge.classList.toggle('hidden', data.cart_count <= 0);
+          }
+          showKromaToast(data.message || 'Added to bag', true);
+        } else {
+          showKromaToast(data.message || 'Unable to add item', false);
+        }
+      } catch (err) {
+        showKromaToast('Network error while adding to bag', false);
+      }
+    }
+
+    async function kromaToggleWishlist(productId, btnElement) {
+      try {
+        const res = await fetch(`/wishlist/toggle/${productId}`, {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': getCsrfToken()
+          }
+        });
+        const data = await res.json();
+        if (data.success) {
+          const badge = document.getElementById('header-wishlist-count');
+          if (badge) {
+            badge.textContent = data.wishlist_count;
+            badge.classList.toggle('hidden', data.wishlist_count <= 0);
+          }
+          if (btnElement) {
+            const svg = btnElement.querySelector('svg');
+            if (svg) {
+              if (data.in_wishlist) {
+                svg.classList.add('fill-kroma-accent', 'text-kroma-accent');
+                svg.classList.remove('text-kroma-ink');
+              } else {
+                svg.classList.remove('fill-kroma-accent', 'text-kroma-accent');
+                svg.classList.add('text-kroma-ink');
+              }
+            }
+          }
+          showKromaToast(data.message, true);
+        }
+      } catch (err) {
+        showKromaToast('Unable to update wishlist', false);
+      }
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

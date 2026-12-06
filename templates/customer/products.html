@@ -1,0 +1,146 @@
+{% extends 'customer/layout.html' %}
+{% block title %}Shop — KROMA{% endblock %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <!-- Page Header -->
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-kroma-border">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-widest text-kroma-accent">Catalog</span>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-semibold mt-1">
+        {% if selected_category %}{{ selected_category.name }}{% else %}All Objects{% endif %}
+      </h1>
+      <p class="text-sm text-kroma-muted mt-1">{{ products|length }} product(s) found</p>
+    </div>
+
+    <!-- Sort Selector -->
+    <form method="GET" action="{{ url_for('customer.products') }}" class="flex items-center gap-3">
+      {% if selected_category_id %}<input type="hidden" name="category" value="{{ selected_category_id }}" />{% endif %}
+      {% if q %}<input type="hidden" name="q" value="{{ q }}" />{% endif %}
+      {% if min_price is not none %}<input type="hidden" name="min_price" value="{{ min_price }}" />{% endif %}
+      {% if max_price is not none %}<input type="hidden" name="max_price" value="{{ max_price }}" />{% endif %}
+
+      <label for="sort-select" class="text-xs font-semibold uppercase tracking-wider text-kroma-muted">Sort</label>
+      <select id="sort-select" name="sort" onchange="this.form.submit()"
+        class="px-4 py-2 rounded-full bg-white border border-kroma-border text-xs font-semibold text-kroma-ink focus:outline-none focus:border-kroma-ink">
+        <option value="latest" {{ 'selected' if sort == 'latest' else '' }}>Latest Arrivals</option>
+        <option value="price_asc" {{ 'selected' if sort == 'price_asc' else '' }}>Price: Low to High</option>
+        <option value="price_desc" {{ 'selected' if sort == 'price_desc' else '' }}>Price: High to Low</option>
+        <option value="title_asc" {{ 'selected' if sort == 'title_asc' else '' }}>Title: A to Z</option>
+      </select>
+    </form>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-8">
+    <!-- Filter Sidebar -->
+    <aside class="lg:col-span-3">
+      <form method="GET" action="{{ url_for('customer.products') }}" class="bg-white border border-kroma-border rounded-2xl p-6 space-y-6 sticky top-24">
+        <input type="hidden" name="sort" value="{{ sort }}" />
+
+        <div>
+          <label for="filter-q" class="block text-xs font-bold uppercase tracking-widest text-kroma-ink mb-2">Search</label>
+          <input id="filter-q" type="text" name="q" value="{{ q }}" placeholder="Keyword..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-kroma-bg border border-kroma-border text-sm focus:outline-none focus:border-kroma-ink" />
+        </div>
+
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-kroma-ink mb-3">Categories</p>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="category" value="" {{ 'checked' if not selected_category_id else '' }} class="accent-kroma-accent" />
+              <span class="{{ 'font-semibold text-kroma-ink' if not selected_category_id else 'text-kroma-muted' }}">All Categories</span>
+            </label>
+            {% for cat in categories %}
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="radio" name="category" value="{{ cat.id }}" {{ 'checked' if selected_category_id == cat.id else '' }} class="accent-kroma-accent" />
+                <span class="{{ 'font-semibold text-kroma-ink' if selected_category_id == cat.id else 'text-kroma-muted' }}">{{ cat.name }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-kroma-ink mb-2">Price Range ($)</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="number" step="0.01" min="0" name="min_price" value="{{ min_price if min_price is not none else '' }}" placeholder="Min"
+              class="w-full px-3 py-2 rounded-xl bg-kroma-bg border border-kroma-border text-sm focus:outline-none focus:border-kroma-ink" />
+            <input type="number" step="0.01" min="0" name="max_price" value="{{ max_price if max_price is not none else '' }}" placeholder="Max"
+              class="w-full px-3 py-2 rounded-xl bg-kroma-bg border border-kroma-border text-sm focus:outline-none focus:border-kroma-ink" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-full bg-kroma-ink text-white text-xs font-semibold hover:bg-kroma-accent transition-colors">
+            Apply Filters
+          </button>
+          <a href="{{ url_for('customer.products') }}" class="px-4 py-2.5 rounded-full border border-kroma-border text-xs font-semibold text-kroma-muted hover:text-kroma-ink">
+            Reset
+          </a>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Product Grid -->
+    <div class="lg:col-span-9">
+      {% if products %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+          {% for product in products %}
+            {% set in_wish = product.id in wishlist_ids %}
+            <div class="kroma-card rounded-2xl overflow-hidden flex flex-col group">
+              <div class="relative aspect-square bg-kroma-bg overflow-hidden">
+                <a href="{{ url_for('customer.view_product', item_id=product.id) }}" class="block w-full h-full">
+                  <img src="{{ product.thumbnail | media_url }}" alt="{{ product.title }}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                </a>
+                <button type="button" onclick="kromaToggleWishlist({{ product.id }}, this)"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur border border-kroma-border flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+                  title="Toggle Wishlist">
+                  <svg class="w-4 h-4 {{ 'fill-kroma-accent text-kroma-accent' if in_wish else 'text-kroma-ink' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                  </svg>
+                </button>
+                {% if product.stock <= 0 %}
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-stone-900/80 text-white text-[10px] font-bold uppercase tracking-wider">
+                    Sold Out
+                  </span>
+                {% endif %}
+              </div>
+
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-kroma-muted">
+                    {{ product.category.name if product.category else 'Object' }}
+                  </p>
+                  <a href="{{ url_for('customer.view_product', item_id=product.id) }}" class="block font-semibold text-kroma-ink hover:text-kroma-accent transition-colors mt-1 line-clamp-1">
+                    {{ product.title }}
+                  </a>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-kroma-border">
+                  <span class="text-base font-bold text-kroma-ink">${{ '%.2f'|format(product.price) }}</span>
+                  {% if product.stock > 0 %}
+                    <button type="button" onclick="kromaAddToCart({{ product.id }}, 1)"
+                      class="px-3.5 py-1.5 rounded-full bg-kroma-ink text-white text-xs font-semibold hover:bg-kroma-accent transition-colors">
+                      + Add to Bag
+                    </button>
+                  {% else %}
+                    <span class="text-xs font-medium text-kroma-muted">Out of stock</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="rounded-2xl border border-dashed border-kroma-border bg-white p-14 text-center space-y-3">
+          <p class="font-editorial text-2xl text-kroma-ink">No matching objects</p>
+          <p class="text-sm text-kroma-muted">Try adjusting your search or clearing the active filters.</p>
+          <a href="{{ url_for('customer.products') }}" class="inline-block mt-2 px-5 py-2 rounded-full bg-kroma-ink text-white text-xs font-semibold">
+            View All Products
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'customer/layout.html' %}
+{% block title %}KROMA — Curated Concept Store{% endblock %}
+
+{% block content %}
+<!-- Editorial Hero -->
+<section class="relative overflow-hidden border-b border-kroma-border bg-[#F4EFE8]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-kroma-border text-xs font-semibold uppercase tracking-widest text-kroma-accent">
+          <span class="w-1.5 h-1.5 rounded-full bg-kroma-accent"></span>
+          Season 2026 Collection
+        </div>
+        <h1 class="font-editorial text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.03] tracking-tight text-kroma-ink">
+          Thoughtful objects for <span class="italic font-normal text-kroma-accent">intentional</span> living.
+        </h1>
+        <p class="text-base sm:text-lg text-kroma-muted max-w-xl leading-relaxed">
+          Discover small-batch goods, tactile workspace essentials, and minimalist homeware designed to age gracefully.
+        </p>
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="{{ url_for('customer.products') }}"
+            class="px-7 py-3.5 rounded-full bg-kroma-ink text-white text-sm font-semibold hover:bg-kroma-accent transition-colors">
+            Explore Collection
+          </a>
+          <a href="{{ url_for('customer.about') }}"
+            class="px-7 py-3.5 rounded-full border border-kroma-ink text-kroma-ink text-sm font-semibold hover:bg-white transition-colors">
+            Our Philosophy
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="relative rounded-3xl bg-white border border-kroma-border p-6 sm:p-8 shadow-sm">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-kroma-bg p-5 border border-kroma-border">
+              <p class="text-xs uppercase tracking-widest text-kroma-muted font-semibold">Categories</p>
+              <p class="font-editorial text-4xl font-semibold mt-2 text-kroma-ink">{{ categories|length }}</p>
+              <p class="text-xs text-kroma-muted mt-1">Curated departments</p>
+            </div>
+            <div class="rounded-2xl bg-kroma-ink text-white p-5">
+              <p class="text-xs uppercase tracking-widest text-stone-300 font-semibold">New Drops</p>
+              <p class="font-editorial text-4xl font-semibold mt-2">{{ products|length }}</p>
+              <p class="text-xs text-stone-300 mt-1">Latest arrivals</p>
+            </div>
+            <div class="col-span-2 rounded-2xl bg-[#EFE8DE] p-5 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-kroma-accent">Instant Payment</p>
+                <p class="text-sm font-semibold text-kroma-ink mt-1">Scan &amp; Pay with KHQR</p>
+              </div>
+              <a href="{{ url_for('customer.cart') }}" class="px-4 py-2 rounded-full bg-white text-xs font-semibold text-kroma-ink border border-kroma-border hover:border-kroma-ink transition-colors">
+                View Bag &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories Showcase -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+  <div class="flex items-end justify-between mb-8">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-widest text-kroma-accent">Browse By</span>
+      <h2 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Curated Categories</h2>
+    </div>
+    <a href="{{ url_for('customer.products') }}" class="text-xs font-semibold uppercase tracking-wider text-kroma-ink hover:text-kroma-accent transition-colors">
+      View All &rarr;
+    </a>
+  </div>
+
+  {% if categories %}
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      {% for cat in categories %}
+        <a href="{{ url_for('customer.products', category=cat.id) }}" class="kroma-card rounded-2xl p-4 flex flex-col items-center text-center group">
+          <div class="w-16 h-16 rounded-2xl overflow-hidden bg-kroma-bg border border-kroma-border mb-3">
+            <img src="{{ cat.image | media_url }}" alt="{{ cat.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+          </div>
+          <h3 class="text-sm font-semibold text-kroma-ink group-hover:text-kroma-accent transition-colors line-clamp-1">{{ cat.name }}</h3>
+          <p class="text-[11px] text-kroma-muted mt-0.5">{{ cat.products|length }} items</p>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="rounded-2xl border border-dashed border-kroma-border bg-white p-10 text-center text-sm text-kroma-muted">
+      No categories added yet. Sign in as admin to create categories.
+    </div>
+  {% endif %}
+</section>
+
+<!-- New Arrivals -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+  <div class="flex items-end justify-between mb-8">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-widest text-kroma-accent">Fresh Studio Drops</span>
+      <h2 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Latest Arrivals</h2>
+    </div>
+    <a href="{{ url_for('customer.products') }}" class="text-xs font-semibold uppercase tracking-wider text-kroma-ink hover:text-kroma-accent transition-colors">
+      Shop All &rarr;
+    </a>
+  </div>
+
+  {% if products %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {% for product in products %}
+        {% set in_wish = product.id in wishlist_ids %}
+        <div class="kroma-card rounded-2xl overflow-hidden flex flex-col group">
+          <div class="relative aspect-[4/4] bg-kroma-bg overflow-hidden">
+            <a href="{{ url_for('customer.view_product', item_id=product.id) }}" class="block w-full h-full">
+              <img src="{{ product.thumbnail | media_url }}" alt="{{ product.title }}"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </a>
+
+            <!-- Wishlist Heart Toggle -->
+            <button type="button" onclick="kromaToggleWishlist({{ product.id }}, this)"
+              class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur border border-kroma-border flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+              title="Toggle Wishlist">
+              <svg class="w-4 h-4 {{ 'fill-kroma-accent text-kroma-accent' if in_wish else 'text-kroma-ink' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+              </svg>
+            </button>
+
+            {% if product.stock <= 0 %}
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-stone-900/80 text-white text-[10px] font-bold uppercase tracking-wider">
+                Sold Out
+              </span>
+            {% endif %}
+          </div>
+
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-kroma-muted">
+                {{ product.category.name if product.category else 'Object' }}
+              </p>
+              <a href="{{ url_for('customer.view_product', item_id=product.id) }}" class="block font-semibold text-kroma-ink hover:text-kroma-accent transition-colors mt-1 line-clamp-1">
+                {{ product.title }}
+              </a>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-kroma-border">
+              <span class="text-base font-bold text-kroma-ink">${{ '%.2f'|format(product.price) }}</span>
+              {% if product.stock > 0 %}
+                <button type="button" onclick="kromaAddToCart({{ product.id }}, 1)"
+                  class="px-3.5 py-1.5 rounded-full bg-kroma-ink text-white text-xs font-semibold hover:bg-kroma-accent transition-colors">
+                  + Add
+                </button>
+              {% else %}
+                <span class="text-xs font-medium text-kroma-muted">Unavailable</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="rounded-2xl border border-dashed border-kroma-border bg-white p-12 text-center space-y-3">
+      <p class="font-editorial text-2xl text-kroma-ink">No products in the catalog yet</p>
+      <p class="text-sm text-kroma-muted">Add your first products from the Admin Panel to showcase them here.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

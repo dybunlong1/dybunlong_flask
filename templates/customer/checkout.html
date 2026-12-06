@@ -1,0 +1,101 @@
+{% extends 'customer/layout.html' %}
+{% block title %}Checkout — KROMA{% endblock %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="pb-8 border-b border-kroma-border">
+    <span class="text-xs font-bold uppercase tracking-widest text-kroma-accent">Final Step</span>
+    <h1 class="font-editorial text-4xl sm:text-5xl font-semibold mt-1">Checkout &amp; KHQR Payment</h1>
+  </div>
+
+  <form method="POST" action="{{ url_for('customer.place_order') }}" class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="selected_items_str" value="{{ selected_items_str }}" />
+
+    <!-- Left: Shipping Details -->
+    <div class="lg:col-span-7 bg-white border border-kroma-border rounded-3xl p-6 sm:p-8 space-y-5">
+      <h2 class="font-editorial text-2xl font-semibold">Delivery Information</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="buyer_name" class="block text-xs font-semibold uppercase tracking-wider text-kroma-muted mb-2">Full Name *</label>
+          <input id="buyer_name" name="buyer_name" type="text" required value="{{ prefill.buyer_name }}"
+            placeholder="Your full name"
+            class="w-full px-4 py-3 rounded-xl bg-kroma-bg border border-kroma-border text-sm focus:outline-none focus:border-kroma-ink" />
+        </div>
+        <div>
+          <label for="buyer_phone" class="block text-xs font-semibold uppercase tracking-wider text-kroma-muted mb-2">Phone Number *</label>
+          <input id="buyer_phone" name="buyer_phone" type="text" required value="{{ prefill.buyer_phone }}"
+            placeholder="012 345 678"
+            class="w-full px-4 py-3 rounded-xl bg-kroma-bg border border-kroma-border text-sm focus:outline-none focus:border-kroma-ink" />
+        </div>
+      </div>
+
+      <div>
+        <label for="buyer_email" class="block text-xs font-semibold uppercase tracking-wider text-kroma-muted mb-2">Email Address</label>
+        <input id="buyer_email" name="buyer_email" type="email" value="{{ prefill.buyer_email }}"
+          placeholder="you@example.com"
+          class="w-full px-4 py-3 rounded-xl bg-kroma-bg border border-kroma-border text-sm focus:outline-none focus:border-kroma-ink" />
+      </div>
+
+      <div>
+        <label for="buyer_address" class="block text-xs font-semibold uppercase tracking-wider text-kroma-muted mb-2">Delivery Address *</label>
+        <textarea id="buyer_address" name="buyer_address" rows="3" required
+          placeholder="Street, Sangkat, Khan, City..."
+          class="w-full px-4 py-3 rounded-xl bg-kroma-bg border border-kroma-border text-sm focus:outline-none focus:border-kroma-ink"></textarea>
+      </div>
+
+      <div>
+        <label for="order_notes" class="block text-xs font-semibold uppercase tracking-wider text-kroma-muted mb-2">Order Notes (Optional)</label>
+        <textarea id="order_notes" name="order_notes" rows="2"
+          placeholder="Delivery instructions or gift note..."
+          class="w-full px-4 py-3 rounded-xl bg-kroma-bg border border-kroma-border text-sm focus:outline-none focus:border-kroma-ink"></textarea>
+      </div>
+    </div>
+
+    <!-- Right: Order Summary & KHQR -->
+    <div class="lg:col-span-5 space-y-6">
+      <div class="bg-white border border-kroma-border rounded-3xl p-6 space-y-4">
+        <h2 class="font-editorial text-2xl font-semibold">Selected Items</h2>
+        <div class="divide-y divide-kroma-border max-h-64 overflow-y-auto pr-1">
+          {% for item in checkout_items %}
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="{{ item.product.thumbnail | media_url }}" alt="{{ item.product.title }}" class="w-12 h-12 rounded-lg object-cover border border-kroma-border" />
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-kroma-ink truncate">{{ item.product.title }}</p>
+                  <p class="text-xs text-kroma-muted">Qty: {{ item.quantity }}</p>
+                </div>
+              </div>
+              <span class="text-sm font-bold text-kroma-ink">${{ '%.2f'|format(item.item_total) }}</span>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="pt-4 border-t border-kroma-border flex items-center justify-between text-base font-bold">
+          <span>Total Amount</span>
+          <span class="text-xl text-kroma-accent">${{ '%.2f'|format(total_price) }}</span>
+        </div>
+      </div>
+
+      <!-- KHQR Payment Card -->
+      <div class="bg-kroma-ink text-white rounded-3xl p-6 text-center space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold uppercase tracking-widest">
+          KHQR Instant Pay
+        </div>
+        <p class="text-xs text-stone-300">Scan with any Cambodian banking app supporting Bakong KHQR</p>
+        <div class="inline-block bg-white p-3 rounded-2xl">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=KHQR_PAYMENT_STORE_${{ '%.2f'|format(total_price) }}"
+            alt="KHQR Payment Code" class="w-44 h-44" />
+        </div>
+        <p class="text-lg font-bold">${{ '%.2f'|format(total_price) }} USD</p>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-full bg-kroma-accent text-white text-sm font-semibold hover:bg-kroma-accentDark transition-colors">
+          Confirm &amp; Place Order
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+{% endblock %}

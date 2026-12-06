@@ -1,0 +1,74 @@
+<!-- Mobile Backdrop -->
+<div id="admin-sidebar-backdrop" onclick="toggleAdminSidebar()" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+<aside id="admin-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex-shrink-0">
+  <!-- Brand -->
+  <div class="h-16 px-6 flex items-center justify-between border-b border-slate-800">
+    <a href="{{ url_for('admin_dashboard.admin_dashboard') }}" class="flex items-center gap-2.5">
+      <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-sm">K</span>
+      <div>
+        <span class="font-bold text-white tracking-tight block leading-none">KROMA</span>
+        <span class="text-[10px] uppercase tracking-widest text-slate-400">Studio Admin</span>
+      </div>
+    </a>
+    <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden text-slate-400 hover:text-white">&times;</button>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="flex-1 px-3 py-5 space-y-1 text-sm font-medium overflow-y-auto">
+    {% set ep = request.endpoint or '' %}
+
+    <a href="{{ url_for('admin_dashboard.admin_dashboard') }}"
+      class="admin-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl {{ 'bg-indigo-600 text-white' if ep.startswith('admin_dashboard.') else 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>
+      <span>Dashboard</span>
+    </a>
+
+    <a href="{{ url_for('admin_product.list_products') }}"
+      class="admin-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl {{ 'bg-indigo-600 text-white' if ep.startswith('admin_product.') else 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+      </svg>
+      <span>Products</span>
+    </a>
+
+    <a href="{{ url_for('admin_category.list_categories') }}"
+      class="admin-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl {{ 'bg-indigo-600 text-white' if ep.startswith('admin_category.') else 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+      </svg>
+      <span>Categories</span>
+    </a>
+
+    {% if session.get('role') == 'admin' %}
+      <a href="{{ url_for('admin_user.list_users') }}"
+        class="admin-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl {{ 'bg-indigo-600 text-white' if ep.startswith('admin_user.') else 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <span>Users</span>
+      </a>
+    {% endif %}
+
+    <div class="pt-4 mt-4 border-t border-slate-800">
+      <a href="{{ url_for('customer.home') }}" class="admin-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg>
+        <span>View Storefront</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- User Profile Footer -->
+  <div class="p-4 border-t border-slate-800 flex items-center gap-3">
+    <img src="{{ session.get('profile_image') | media_url }}" alt="Avatar" class="w-9 h-9 rounded-full object-cover bg-slate-700" />
+    <div class="min-w-0 flex-1">
+      <p class="text-xs font-semibold text-white truncate">{{ session.get('username', 'Admin') }}</p>
+      <p class="text-[11px] text-slate-400 uppercase">{{ session.get('role', 'staff') }}</p>
+    </div>
+    <a href="{{ url_for('auth.logout') }}" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Exit</a>
+  </div>
+</aside>

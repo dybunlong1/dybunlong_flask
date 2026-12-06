@@ -1,0 +1,38 @@
+<footer class="mt-20 border-t border-kroma-border bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+      <div class="md:col-span-2 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full bg-kroma-accent text-white flex items-center justify-center font-editorial font-bold text-base">K</span>
+          <span class="font-editorial text-2xl font-semibold tracking-wider">KROMA</span>
+        </div>
+        <p class="text-sm text-kroma-muted max-w-md leading-relaxed">
+          An independent concept store dedicated to tactile objects, minimalist essentials, and thoughtful everyday design.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-widest text-kroma-ink mb-4">Explore</h4>
+        <ul class="space-y-2.5 text-sm text-kroma-muted">
+          <li><a href="{{ url_for('customer.products') }}" class="hover:text-kroma-ink transition-colors">All Products</a></li>
+          <li><a href="{{ url_for('customer.wishlist') }}" class="hover:text-kroma-ink transition-colors">Saved Wishlist</a></li>
+          <li><a href="{{ url_for('customer.cart') }}" class="hover:text-kroma-ink transition-colors">Shopping Bag</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-widest text-kroma-ink mb-4">Studio</h4>
+        <ul class="space-y-2.5 text-sm text-kroma-muted">
+          <li><a href="{{ url_for('customer.about') }}" class="hover:text-kroma-ink transition-colors">Our Story</a></li>
+          <li><a href="{{ url_for('customer.contact') }}" class="hover:text-kroma-ink transition-colors">Contact &amp; Support</a></li>
+          <li><a href="{{ url_for('auth.login') }}" class="hover:text-kroma-ink transition-colors">Account Sign In</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-6 border-t border-kroma-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-kroma-muted">
+      <p>&copy; 2026 KROMA Concept Store. Crafted with Flask &amp; Tailwind CSS.</p>
+      <p>KHQR Instant Payment Supported</p>
+    </div>
+  </div>
+</footer>

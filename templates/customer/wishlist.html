@@ -1,0 +1,66 @@
+{% extends 'customer/layout.html' %}
+{% block title %}Wishlist — KROMA{% endblock %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-kroma-border">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-widest text-kroma-accent">Saved Collection</span>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-semibold mt-1">Your Wishlist</h1>
+    </div>
+
+    {% if products %}
+      <form method="POST" action="{{ url_for('customer.clear_wishlist') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="px-5 py-2 rounded-full border border-kroma-border text-xs font-semibold text-kroma-muted hover:text-rose-600 hover:border-rose-300 transition-colors">
+          Clear Wishlist
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if products %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-8">
+      {% for product in products %}
+        <div class="kroma-card rounded-2xl overflow-hidden flex flex-col">
+          <a href="{{ url_for('customer.view_product', item_id=product.id) }}" class="aspect-square bg-kroma-bg overflow-hidden block">
+            <img src="{{ product.thumbnail | media_url }}" alt="{{ product.title }}" class="w-full h-full object-cover" />
+          </a>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <a href="{{ url_for('customer.view_product', item_id=product.id) }}" class="font-semibold text-kroma-ink hover:text-kroma-accent line-clamp-1">
+                {{ product.title }}
+              </a>
+              <p class="text-sm font-bold text-kroma-ink mt-1">${{ '%.2f'|format(product.price) }}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-kroma-border">
+              {% if product.stock > 0 %}
+                <button type="button" onclick="kromaAddToCart({{ product.id }}, 1)"
+                  class="flex-1 py-2 rounded-full bg-kroma-ink text-white text-xs font-semibold hover:bg-kroma-accent transition-colors">
+                  Move to Bag
+                </button>
+              {% else %}
+                <span class="flex-1 text-center text-xs text-kroma-muted">Out of stock</span>
+              {% endif %}
+              <form method="POST" action="{{ url_for('customer.remove_from_wishlist', item_id=product.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="px-3 py-2 rounded-full border border-kroma-border text-xs text-kroma-muted hover:text-rose-600" title="Remove">
+                  &times;
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="rounded-3xl border border-dashed border-kroma-border bg-white p-14 text-center mt-8 space-y-4">
+      <p class="font-editorial text-3xl text-kroma-ink">Your wishlist is empty</p>
+      <p class="text-sm text-kroma-muted">Tap the heart icon on any object to save it for later.</p>
+      <a href="{{ url_for('customer.products') }}" class="inline-block px-6 py-3 rounded-full bg-kroma-ink text-white text-xs font-semibold hover:bg-kroma-accent transition-colors">
+        Explore Objects
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

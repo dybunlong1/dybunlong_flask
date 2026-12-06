@@ -1,0 +1,45 @@
+{% extends 'customer/layout.html' %}
+{% block title %}Sign In — KROMA{% endblock %}
+
+{% block content %}
+<section class="py-16 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md mx-auto bg-white border border-kroma-border rounded-3xl p-8 sm:p-10 shadow-sm">
+    <div class="text-center mb-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-kroma-accent">Welcome Back</span>
+      <h1 class="font-editorial text-4xl font-semibold mt-2 text-kroma-ink">Sign In</h1>
+      <p class="text-sm text-kroma-muted mt-2">Access your orders, wishlist, or studio dashboard.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" class="space-y-5">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      {% if next_url %}
+        <input type="hidden" name="next" value="{{ next_url }}" />
+      {% endif %}
+
+      <div>
+        <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-kroma-muted mb-2">Username or Email</label>
+        <input id="username" name="username" type="text" required autocomplete="username"
+          placeholder="admin@store.com"
+          class="w-full px-4 py-3 rounded-xl bg-kroma-bg border border-kroma-border text-sm focus:outline-none focus:border-kroma-ink transition-colors" />
+      </div>
+
+      <div>
+        <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-kroma-muted mb-2">Password</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password"
+          placeholder="••••••••"
+          class="w-full px-4 py-3 rounded-xl bg-kroma-bg border border-kroma-border text-sm focus:outline-none focus:border-kroma-ink transition-colors" />
+      </div>
+
+      <button type="submit"
+        class="w-full py-3.5 rounded-full bg-kroma-ink text-white text-sm font-semibold hover:bg-kroma-accent transition-colors">
+        Sign In
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-kroma-muted mt-7">
+      New to KROMA?
+      <a href="{{ url_for('auth.register') }}" class="font-semibold text-kroma-accent hover:underline">Create an account</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

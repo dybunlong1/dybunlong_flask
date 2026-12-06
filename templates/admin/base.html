@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>{% block title %}KROMA Studio — Admin{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin/css/style.css') }}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 flex">
+
+  {% include 'admin/shared/sidebar.html' %}
+
+  <div class="flex-1 flex flex-col min-w-0">
+    {% include 'admin/shared/header.html' %}
+    {% include 'admin/shared/_toasts.html' %}
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+      {% block content %}{% endblock %}
+    </main>
+
+    {% include 'admin/shared/footer.html' %}
+  </div>
+
+  {% include 'admin/shared/_delete_modal.html' %}
+
+  <script>
+    function toggleAdminSidebar() {
+      const sb = document.getElementById('admin-sidebar');
+      const bd = document.getElementById('admin-sidebar-backdrop');
+      if (sb) sb.classList.toggle('-translate-x-full');
+      if (bd) bd.classList.toggle('hidden');
+    }
+
+    function openDeleteModal(actionUrl, itemName) {
+      const modal = document.getElementById('admin-delete-modal');
+      const form = document.getElementById('admin-delete-form');
+      const label = document.getElementById('admin-delete-target-name');
+      if (form) form.action = actionUrl;
+      if (label) label.textContent = itemName || 'this item';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeDeleteModal() {
+      const modal = document.getElementById('admin-delete-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

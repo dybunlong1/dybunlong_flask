@@ -1,0 +1,219 @@
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+  <!-- Single Thumbnail Upload + Preview -->
+  <div class="space-y-2.5">
+    <div class="flex items-center justify-between">
+      <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+        Primary Thumbnail <span class="text-slate-400 font-normal">(Only 1 image)</span>
+      </label>
+      <button type="button" id="clear-thumb-btn" onclick="clearThumbnailSelection()" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+        Remove
+      </button>
+    </div>
+
+    <label for="thumbnail-input"
+      class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-2xl p-4 bg-slate-50/70 cursor-pointer transition-colors min-h-[180px] relative overflow-hidden">
+      <img id="thumbnail-preview"
+        src="{{ current_thumbnail | media_url if current_thumbnail else '' }}"
+        alt="Thumbnail preview"
+        class="{{ 'block' if current_thumbnail else 'hidden' }} w-full h-44 object-contain rounded-xl" />
+
+      <div id="thumbnail-placeholder" class="{{ 'hidden' if current_thumbnail else 'flex' }} flex-col items-center text-center gap-2 py-4">
+        <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <p class="text-xs font-semibold text-slate-700">Click to choose 1 thumbnail</p>
+        <p class="text-[11px] text-slate-400">PNG, JPG, WEBP, GIF up to 16MB</p>
+      </div>
+
+      <input id="thumbnail-input" type="file" name="thumbnail" accept="image/*" class="hidden" onchange="previewSingleThumbnail(this)" />
+    </label>
+    <p id="thumbnail-filename" class="text-[11px] text-slate-400 truncate">
+      {% if current_thumbnail %}Current thumbnail loaded. Click box to replace.{% else %}Optional — defaults to first gallery image if empty.{% endif %}
+    </p>
+  </div>
+
+  <!-- Multiple Gallery Images Upload + Live Grid Preview -->
+  <div class="space-y-2.5">
+    <div class="flex items-center justify-between">
+      <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+        Gallery Images <span class="text-indigo-600 font-semibold">(Upload many at once)</span>
+      </label>
+      <button type="button" id="clear-gallery-btn" onclick="clearAllGallerySelections()" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+        Clear all
+      </button>
+    </div>
+
+    <div id="gallery-dropzone"
+      onclick="document.getElementById('gallery-input').click()"
+      ondragover="event.preventDefault(); this.classList.add('border-indigo-500', 'bg-indigo-50/40');"
+      ondragleave="this.classList.remove('border-indigo-500', 'bg-indigo-50/40');"
+      ondrop="handleGalleryDrop(event, this)"
+      class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-2xl p-4 bg-slate-50/70 cursor-pointer transition-colors min-h-[180px]">
+      <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+      </div>
+      <p class="text-xs font-semibold text-slate-700">Click or drag &amp; drop multiple images</p>
+      <p class="text-[11px] text-slate-400 mt-0.5">Select as many images as needed (can add more in batches)</p>
+      <input id="gallery-input" type="file" name="images" multiple accept="image/*" class="hidden" onchange="addGalleryFiles(this.files)" />
+    </div>
+
+    <p id="gallery-count-label" class="text-[11px] text-slate-400">No new gallery images selected yet.</p>
+  </div>
+</div>
+
+<!-- Live Preview Grid for Newly Selected Gallery Images -->
+<div id="gallery-preview-wrapper" class="hidden pt-2 space-y-2.5">
+  <div class="flex items-center justify-between">
+    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">New Gallery Preview (<span id="gallery-preview-count">0</span>)</p>
+    <button type="button" onclick="document.getElementById('gallery-input').click()" class="text-xs font-semibold text-indigo-600 hover:underline">
+      + Add more images
+    </button>
+  </div>
+  <div id="gallery-preview-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-3"></div>
+</div>
+
+<script>
+  const originalThumbnailSrc = "{{ current_thumbnail | media_url if current_thumbnail else '' }}";
+  const galleryDataTransfer = new DataTransfer();
+
+  function previewSingleThumbnail(input) {
+    const file = input.files && input.files[0];
+    const preview = document.getElementById('thumbnail-preview');
+    const placeholder = document.getElementById('thumbnail-placeholder');
+    const clearBtn = document.getElementById('clear-thumb-btn');
+    const nameLabel = document.getElementById('thumbnail-filename');
+
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      preview.src = e.target.result;
+      preview.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+      clearBtn.classList.remove('hidden');
+      nameLabel.textContent = `Selected: ${file.name}`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearThumbnailSelection() {
+    const input = document.getElementById('thumbnail-input');
+    const preview = document.getElementById('thumbnail-preview');
+    const placeholder = document.getElementById('thumbnail-placeholder');
+    const clearBtn = document.getElementById('clear-thumb-btn');
+    const nameLabel = document.getElementById('thumbnail-filename');
+
+    input.value = '';
+    clearBtn.classList.add('hidden');
+
+    if (originalThumbnailSrc) {
+      preview.src = originalThumbnailSrc;
+      preview.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+      nameLabel.textContent = 'Current thumbnail loaded. Click box to replace.';
+    } else {
+      preview.src = '';
+      preview.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+      nameLabel.textContent = 'Optional — defaults to first gallery image if empty.';
+    }
+  }
+
+  function handleGalleryDrop(event, zone) {
+    event.preventDefault();
+    zone.classList.remove('border-indigo-500', 'bg-indigo-50/40');
+    if (event.dataTransfer && event.dataTransfer.files) {
+      addGalleryFiles(event.dataTransfer.files);
+    }
+  }
+
+  function addGalleryFiles(fileList) {
+    for (const file of fileList) {
+      if (!file.type.startsWith('image/')) continue;
+      // Avoid exact duplicate file name + size
+      const exists = Array.from(galleryDataTransfer.files).some(
+        f => f.name === file.name && f.size === file.size
+      );
+      if (!exists) {
+        galleryDataTransfer.items.add(file);
+      }
+    }
+    syncGalleryInputAndRender();
+  }
+
+  function removeGalleryFile(index) {
+    const updated = new DataTransfer();
+    Array.from(galleryDataTransfer.files).forEach((file, idx) => {
+      if (idx !== index) updated.items.add(file);
+    });
+    galleryDataTransfer.items.clear();
+    Array.from(updated.files).forEach(f => galleryDataTransfer.items.add(f));
+    syncGalleryInputAndRender();
+  }
+
+  function clearAllGallerySelections() {
+    galleryDataTransfer.items.clear();
+    syncGalleryInputAndRender();
+  }
+
+  function syncGalleryInputAndRender() {
+    const input = document.getElementById('gallery-input');
+    input.files = galleryDataTransfer.files;
+
+    const files = Array.from(galleryDataTransfer.files);
+    const wrapper = document.getElementById('gallery-preview-wrapper');
+    const grid = document.getElementById('gallery-preview-grid');
+    const countSpan = document.getElementById('gallery-preview-count');
+    const countLabel = document.getElementById('gallery-count-label');
+    const clearBtn = document.getElementById('clear-gallery-btn');
+
+    grid.innerHTML = '';
+    countSpan.textContent = files.length;
+
+    if (files.length === 0) {
+      wrapper.classList.add('hidden');
+      clearBtn.classList.add('hidden');
+      countLabel.textContent = 'No new gallery images selected yet.';
+      return;
+    }
+
+    wrapper.classList.remove('hidden');
+    clearBtn.classList.remove('hidden');
+    countLabel.textContent = `${files.length} image(s) queued for upload.`;
+
+    files.forEach((file, index) => {
+      const card = document.createElement('div');
+      card.className = 'relative group rounded-xl overflow-hidden border border-slate-200 bg-white aspect-square';
+
+      const img = document.createElement('img');
+      img.className = 'w-full h-full object-cover';
+      img.alt = file.name;
+
+      const reader = new FileReader();
+      reader.onload = (e) => { img.src = e.target.result; };
+      reader.readAsDataURL(file);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.innerHTML = '&times;';
+      removeBtn.title = 'Remove from upload queue';
+      removeBtn.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold shadow hover:bg-rose-700 flex items-center justify-center';
+      removeBtn.onclick = (e) => {
+        e.stopPropagation();
+        removeGalleryFile(index);
+      };
+
+      const badge = document.createElement('span');
+      badge.className = 'absolute bottom-1 left-1 right-1 px-1.5 py-0.5 rounded bg-slate-900/70 text-white text-[10px] truncate';
+      badge.textContent = file.name;
+
+      card.appendChild(img);
+      card.appendChild(removeBtn);
+      card.appendChild(badge);
+      grid.appendChild(card);
+    });
+  }
+</script>

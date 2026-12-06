@@ -1,0 +1,62 @@
+{% extends 'admin/base.html' %}
+{% set page_heading = 'Users' %}
+{% block title %}Users — KROMA Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900">User Accounts</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Manage customers, staff, editors, and administrators.</p>
+    </div>
+    <a href="{{ url_for('admin_user.add_user') }}" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors self-start">
+      + Add User
+    </a>
+  </div>
+
+  <div class="admin-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <th class="py-3.5 px-5">User</th>
+            <th class="py-3.5 px-4">Email</th>
+            <th class="py-3.5 px-4">Phone</th>
+            <th class="py-3.5 px-4">Role</th>
+            <th class="py-3.5 px-5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-sm">
+          {% for u in users %}
+            <tr class="hover:bg-slate-50/70 transition-colors">
+              <td class="py-3.5 px-5">
+                <div class="flex items-center gap-3">
+                  <img src="{{ u.profile_image | media_url }}" alt="{{ u.username }}" class="w-10 h-10 rounded-full object-cover bg-slate-100 border border-slate-200" />
+                  <a href="{{ url_for('admin_user.user_detail', user_id=u.id) }}" class="font-semibold text-slate-900 hover:text-indigo-600">{{ u.username }}</a>
+                </div>
+              </td>
+              <td class="py-3.5 px-4 text-xs text-slate-600">{{ u.email }}</td>
+              <td class="py-3.5 px-4 text-xs text-slate-500">{{ u.phone_number or '—' }}</td>
+              <td class="py-3.5 px-4">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase {{ 'bg-indigo-100 text-indigo-700' if u.role == 'admin' else ('bg-amber-100 text-amber-700' if u.role in ['staff', 'editor'] else 'bg-slate-100 text-slate-600') }}">
+                  {{ u.role }}
+                </span>
+              </td>
+              <td class="py-3.5 px-5 text-right space-x-2 whitespace-nowrap">
+                <a href="{{ url_for('admin_user.user_detail', user_id=u.id) }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">View</a>
+                <a href="{{ url_for('admin_user.edit_user', user_id=u.id) }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Edit</a>
+                {% if session.get('user_id') != u.id %}
+                  <button type="button" onclick="openDeleteModal('{{ url_for('admin_user.delete_user', user_id=u.id) }}', '{{ u.username|e }}')"
+                    class="text-xs font-semibold text-rose-600 hover:text-rose-800">
+                    Delete
+                  </button>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

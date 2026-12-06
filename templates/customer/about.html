@@ -1,0 +1,32 @@
+{% extends 'customer/layout.html' %}
+{% block title %}About — KROMA{% endblock %}
+
+{% block content %}
+<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
+  <div class="text-center space-y-4">
+    <span class="text-xs font-bold uppercase tracking-widest text-kroma-accent">Our Philosophy</span>
+    <h1 class="font-editorial text-5xl sm:text-6xl font-semibold text-kroma-ink">Objects with quiet permanence.</h1>
+    <p class="text-base sm:text-lg text-kroma-muted max-w-2xl mx-auto leading-relaxed">
+      KROMA was founded on a simple belief: the things we touch every day should feel intentional, honest, and enduring.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white border border-kroma-border rounded-2xl p-6 space-y-2">
+      <span class="text-xs font-bold uppercase tracking-widest text-kroma-accent">01 / Curation</span>
+      <h2 class="font-editorial text-2xl font-semibold">Small-Batch Selection</h2>
+      <p class="text-sm text-kroma-muted leading-relaxed">Every piece in our catalog is vetted for material quality, tactile comfort, and timeless proportion.</p>
+    </div>
+    <div class="bg-white border border-kroma-border rounded-2xl p-6 space-y-2">
+      <span class="text-xs font-bold uppercase tracking-widest text-kroma-accent">02 / Transparency</span>
+      <h2 class="font-editorial text-2xl font-semibold">Direct &amp; Fair</h2>
+      <p class="text-sm text-kroma-muted leading-relaxed">We partner closely with independent makers and deliver directly with straightforward pricing.</p>
+    </div>
+    <div class="bg-white border border-kroma-border rounded-2xl p-6 space-y-2">
+      <span class="text-xs font-bold uppercase tracking-widest text-kroma-accent">03 / Experience</span>
+      <h2 class="font-editorial text-2xl font-semibold">Effortless Checkout</h2>
+      <p class="text-sm text-kroma-muted leading-relaxed">Instant KHQR payment and real-time order confirmation keep your shopping experience seamless.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

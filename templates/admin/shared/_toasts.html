@@ -1,0 +1,26 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div id="admin-toast-stack" class="fixed top-20 right-5 z-50 flex flex-col gap-2 max-w-sm">
+      {% for category, message in messages %}
+        {% set style = 'bg-emerald-600 text-white' if category == 'success'
+          else ('bg-rose-600 text-white' if category == 'danger'
+          else ('bg-amber-500 text-white' if category == 'warning'
+          else 'bg-slate-800 text-white')) %}
+        <div class="admin-toast-enter px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-4 {{ style }}">
+          <span>{{ message }}</span>
+          <button type="button" onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-base leading-none">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+    <script>
+      setTimeout(() => {
+        const stack = document.getElementById('admin-toast-stack');
+        if (stack) {
+          stack.style.opacity = '0';
+          stack.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => stack.remove(), 300);
+        }
+      }, 3800);
+    </script>
+  {% endif %}
+{% endwith %}

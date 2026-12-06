@@ -1,0 +1,64 @@
+:root {
+  --kroma-bg: #FAF8F5;
+  --kroma-surface: #FFFFFF;
+  --kroma-ink: #181615;
+  --kroma-muted: #6B6560;
+  --kroma-border: #E8E2D9;
+  --kroma-accent: #C85A32;
+  --kroma-accent-dark: #A64421;
+  --kroma-sage: #2D6A4F;
+}
+
+body {
+  background-color: var(--kroma-bg);
+  color: var(--kroma-ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.kroma-card {
+  background-color: var(--kroma-surface);
+  border: 1px solid var(--kroma-border);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.kroma-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -24px rgba(24, 22, 21, 0.22);
+  border-color: #D6CEC2;
+}
+
+.kroma-toast-enter {
+  animation: kromaSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes kromaSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--kroma-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: #D6CEC2;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B8AEA0;
+}
